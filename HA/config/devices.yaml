@@ -1,0 +1,147 @@
+# ============================================================
+# 设备清单与参数配置
+# ============================================================
+
+devices:
+  # ---- 用电设备 ----
+  - id: "ice_maker_01"
+    name: "制冰机"
+    type: "power"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Plug SP-EUC01"
+    rated_power_w: 1500
+    location: "后厨"
+    mqtt_topic: "smartshop/ice_maker_01/power"
+    ha_entity_id: "switch.ice_maker_01"
+    constraints:
+      min_power_w: 0
+      max_power_w: 1500
+      min_runtime_minutes: 30    # 最小运行时间
+      ice_daily_demand_kg: 50    # 每日制冰需求量
+      ice_production_rate: 15    # 每小时产冰量(kg)
+
+  - id: "ac_01"
+    name: "大厅空调"
+    type: "power"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Plug SP-EUC01"
+    rated_power_w: 3500
+    location: "大厅"
+    mqtt_topic: "smartshop/ac_01/power"
+    ha_entity_id: "climate.ac_01"
+    constraints:
+      min_power_w: 0
+      max_power_w: 3500
+      temp_min_c: 22
+      temp_max_c: 28
+      target_temp_c: 26
+
+  - id: "ac_02"
+    name: "后厨空调"
+    type: "power"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Plug SP-EUC01"
+    rated_power_w: 2500
+    location: "后厨"
+    mqtt_topic: "smartshop/ac_02/power"
+    ha_entity_id: "climate.ac_02"
+    constraints:
+      min_power_w: 0
+      max_power_w: 2500
+      temp_min_c: 22
+      temp_max_c: 28
+      target_temp_c: 26
+
+  - id: "lighting_01"
+    name: "大厅照明"
+    type: "power"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Switch"
+    rated_power_w: 400
+    location: "大厅"
+    mqtt_topic: "smartshop/lighting_01/power"
+    ha_entity_id: "light.lighting_01"
+    constraints:
+      min_power_w: 0
+      max_power_w: 400
+      operating_hours: [6, 23]  # 营业时间可调光
+
+  - id: "boiler_01"
+    name: "开水器"
+    type: "power"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Plug SP-EUC01"
+    rated_power_w: 3000
+    location: "前厅"
+    mqtt_topic: "smartshop/boiler_01/power"
+    ha_entity_id: "switch.boiler_01"
+    constraints:
+      min_power_w: 0
+      max_power_w: 3000
+      operating_hours: [6, 22]
+
+  # ---- 用水设备 ----
+  - id: "water_valve_main"
+    name: "主水阀"
+    type: "water"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Valve Controller TVR-Z11"
+    location: "总进水口"
+    mqtt_topic: "smartshop/water_valve_main/water"
+    ha_entity_id: "valve.water_valve_main"
+    constraints:
+      max_flow_rate_lpm: 60    # 最大流量(L/min)
+      normal_flow_lpm: 25      # 正常流量
+
+  - id: "water_valve_ice"
+    name: "制冰机水阀"
+    type: "water"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Smart Valve Controller TVR-Z11"
+    location: "制冰机进水口"
+    mqtt_topic: "smartshop/water_valve_ice/water"
+    ha_entity_id: "valve.water_valve_ice"
+    constraints:
+      max_flow_rate_lpm: 20
+      normal_flow_lpm: 8
+
+  # ---- 传感器 ----
+  - id: "temp_sensor_01"
+    name: "大厅温湿度"
+    type: "sensor"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Temperature and Humidity Sensor T1"
+    location: "大厅"
+    mqtt_topic: "smartshop/temp_sensor_01/status"
+    ha_entity_id: "sensor.temp_sensor_01"
+
+  - id: "flow_meter_01"
+    name: "总流量计"
+    type: "sensor"
+    protocol: "zigbee"
+    manufacturer: "Aqara"
+    model: "Water Flow Meter"
+    location: "总进水口"
+    mqtt_topic: "smartshop/flow_meter_01/status"
+    ha_entity_id: "sensor.flow_meter_01"
+
+# 店铺信息
+store:
+  id: "store_001"
+  name: "智慧小店(旗舰店)"
+  type: "beverage_shop"
+  area_sqm: 80
+  business_hours:
+    weekday: [7, 23]
+    weekend: [8, 24]
+  location:
+    city: "深圳"
+    province: "广东"

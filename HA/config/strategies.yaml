@@ -1,0 +1,61 @@
+# ============================================================
+# 三套省电省水策略参数定义
+# ============================================================
+
+strategies:
+  # 策略1：极致省电
+  extreme_saving:
+    name: "极致省电"
+    description: "最大化降低电费和水费，可能略微影响舒适度"
+    icon: "⚡"
+    color: "#00C853"
+    parameters:
+      comfort_weight: 0.1         # λ_comfort (越小越激进)
+      temp_offset_c: 2.0          # 允许温度偏移(度)
+      lighting_dimming: 0.6       # 照明亮度系数
+      ice_offpeak_ratio: 0.9      # 制冰错峰比例
+      boiler_preheat_margin: 0.1  # 开水器预热余量
+    targets:
+      electricity_saving_pct: 25  # 目标省电25%
+      water_saving_pct: 20        # 目标省水20%
+    constraints:
+      temp_range: [24, 28]        # 允许温度范围
+
+  # 策略2：平衡推荐 (默认)
+  balanced:
+    name: "平衡推荐"
+    description: "兼顾省电省水与舒适体验，推荐日常使用"
+    icon: "⚖️"
+    color: "#2196F3"
+    parameters:
+      comfort_weight: 0.5
+      temp_offset_c: 1.0
+      lighting_dimming: 0.8
+      ice_offpeak_ratio: 0.7
+      boiler_preheat_margin: 0.2
+    targets:
+      electricity_saving_pct: 18
+      water_saving_pct: 12
+    constraints:
+      temp_range: [23, 27]
+
+  # 策略3：舒适优先
+  comfort_first:
+    name: "舒适优先"
+    description: "在保持最佳舒适度的前提下适度节能"
+    icon: "🌟"
+    color: "#FF9800"
+    parameters:
+      comfort_weight: 0.9
+      temp_offset_c: 0.5
+      lighting_dimming: 1.0
+      ice_offpeak_ratio: 0.5
+      boiler_preheat_margin: 0.3
+    targets:
+      electricity_saving_pct: 10
+      water_saving_pct: 5
+    constraints:
+      temp_range: [22, 26]
+
+# 默认策略
+default_strategy: "balanced"

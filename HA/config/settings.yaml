@@ -1,0 +1,120 @@
+# ============================================================
+# 智慧小店 AI省电省水系统 - 全局配置
+# ============================================================
+
+app:
+  name: "智慧小店AI省电省水系统"
+  version: "1.0.0"
+  debug: false
+  log_level: "INFO"
+
+# 控制模式: simulate | dry_run | live
+control_mode: "simulate"
+
+# 时序数据库
+influxdb:
+  url: "http://influxdb:8086"
+  token: "dev-token-123"
+  org: "smartshop"
+  bucket: "energy_data"
+  batch_size: 500
+  flush_interval_seconds: 10
+  retention_days: 90
+
+# MQTT配置
+mqtt:
+  host: "mosquitto"
+  port: 1883
+  client_id: "smartshop-energy-controller"
+  keepalive: 60
+  qos_telemetry: 0     # 遥测数据QoS0
+  qos_command: 2        # 控制命令QoS2
+  topics:
+    power: "smartshop/+/power"
+    water: "smartshop/+/water"
+    temperature: "smartshop/+/temperature"
+    humidity: "smartshop/+/humidity"
+    command: "smartshop/{device_id}/command"
+    status: "smartshop/{device_id}/status"
+
+# Redis缓存
+redis:
+  url: "redis://redis:6379/0"
+  strategy_cache_ttl: 86400
+  device_state_ttl: 300
+
+# HomeAssistant集成
+home_assistant:
+  base_url: "http://homeassistant:8123"
+  access_token: ""
+  retry_count: 3
+  retry_backoff_base: 2
+  timeout_seconds: 30
+
+# 电价配置 (元/kWh)
+electricity_price:
+  peak: 1.20      # 峰时 08:00-12:00, 17:00-21:00
+  flat: 0.75      # 平时 12:00-17:00, 21:00-24:00
+  valley: 0.35    # 谷时 00:00-08:00
+
+# 水价配置 (元/吨)
+water_price:
+  commercial: 5.80   # 商业用水价格
+  sewage: 1.40       # 污水处理费
+
+# 设备清单 (详见 devices.yaml)
+devices_config: "config/devices.yaml"
+
+# 策略参数 (详见 strategies.yaml)
+strategies_config: "config/strategies.yaml"
+
+# 安全配置 (详见 valve_whitelist.yaml)
+safety_config: "config/valve_whitelist.yaml"
+
+# 预测模型
+prediction:
+  model_dir: "data/models"
+  input_window_hours: 168    # 7天输入窗口
+  output_horizon_hours: 24   # 24小时预测
+  lstm_weight: 0.6
+  lgbm_weight: 0.4
+  mape_threshold: 0.08       # MAPE超过8%触发重训练
+  inference_timeout: 5       # 推理超时(秒)
+  retrain_check_cron: "0 3 * * *"  # 每日凌晨3点检查精度
+
+# 优化求解
+optimization:
+  solver_timeout: 30         # 求解超时(秒)
+  solver: "HIGH"             # HiGHS求解器
+  warm_start: true           # 热启动加速
+  fallback: "greedy"         # 超时降级策略
+
+# 调度器
+scheduler:
+  daily_trigger_cron: "0 2 * * *"  # 每日凌晨2点触发预测→优化→下发
+  timezone: "Asia/Shanghai"
+
+# 异常检测
+anomaly:
+  sigma_threshold: 3.0       # 3σ检测阈值
+  min_flow_rate: 0.05        # 最小流量阈值(m³/h)
+  leak_flow_threshold: 0.5   # 漏水流量阈值(m³/h)
+  leak_duration_minutes: 10  # 持续超过N分钟判定漏水
+  alert_cooldown_minutes: 30 # 告警冷却时间
+  escalation_threshold: 3    # 24h内告警次数升级
+
+# 告警通知
+alerts:
+  webhook_enabled: false
+  wecom_webhook: ""
+  dingtalk_webhook: ""
+
+# 报告
+reports:
+  output_dir: "data/reports"
+  baseline_days: 14          # 基线计算窗口
+
+# 等值换算
+equivalents:
+  milk_tea_price: 15.0       # 一杯奶茶价格(元)，用于"省了X杯奶茶"换算
+  carbon_per_kwh: 0.785      # 每度电碳排放(kg)

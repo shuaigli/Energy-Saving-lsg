@@ -1,0 +1,55 @@
+# ============================================================
+# 水阀安全白名单 - 仅允许在安全时段操作指定水阀
+# ============================================================
+
+safety:
+  # 全局规则
+  global:
+    max_continuous_open_minutes: 120   # 水阀最长连续开启时间
+    leak_shutoff_delay_seconds: 5      # 检测到漏水后延迟关阀
+    manual_override_timeout: 3600      # 手动超控最长持续时间(秒)
+
+  # 水阀白名单
+  valves:
+    - id: "water_valve_main"
+      allowed_actions: ["open", "close", "throttle"]
+      allowed_hours: [0, 24]           # 24小时可操作
+      throttle_range: [0.2, 1.0]       # 开度范围
+      require_confirmation: true       # 需要双重确认
+
+    - id: "water_valve_ice"
+      allowed_actions: ["open", "close"]
+      allowed_hours: [0, 24]
+      require_confirmation: true
+      # 制冰机水阀特殊规则
+      offpeak_hours: [2, 6]            # 错峰时段(凌晨2-6点)
+      offpeak_max_open_minutes: 180    # 错峰时段最大连续开启
+
+  # 防长流规则
+  anti_long_flow:
+    enabled: true
+    check_interval_seconds: 30
+    thresholds:
+      - device_type: "cleaning"
+        max_flow_liters: 500
+      - device_type: "ice_maker"
+        max_flow_liters: 2000
+
+  # 漏水检测
+  leak_detection:
+    enabled: true
+    flow_rate_threshold_m3h: 0.5      # 流量阈值(m³/h)
+    duration_threshold_minutes: 10     # 持续时间阈值
+    auto_shutoff: true                 # 自动关阀
+    alert_level: "critical"            # 告警级别
+
+  # 紧急关阀
+  emergency_shutoff:
+    enabled: true
+    triggers:
+      - type: "leak_detected"
+        action: "close_all_valves"
+      - type: "fire_alarm"
+        action: "close_all_valves"
+      - type: "manual_emergency"
+        action: "close_all_valves"

@@ -1,0 +1,47 @@
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.19
+
+# Data Validation
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+PyYAML>=6.0
+
+# Database
+influxdb-client>=1.48.0
+redis>=5.2.0
+
+# MQTT
+paho-mqtt>=2.1.0
+
+# Optimization
+cvxpy>=1.5.0
+scipy>=1.14.0
+
+# Machine Learning
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.6.0
+lightgbm>=4.5.0
+onnxruntime>=1.20.0
+
+# Deep Learning (CPU-only)
+torch>=2.5.0 --index-url https://download.pytorch.org/whl/cpu
+
+# Scheduler
+APScheduler>=3.11.0
+
+# HTTP Client
+httpx>=0.28.0
+aiohttp>=3.11.0
+
+# WebSocket
+websockets>=14.0
+
+# Logging
+structlog>=24.0.0
+
+# Utilities
+python-dateutil>=2.9.0
+pytz>=2024.0

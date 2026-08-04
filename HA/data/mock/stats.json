@@ -1,0 +1,48 @@
+{
+  "days": 14,
+  "total_records": 20160,
+  "average_total_power_w": 2737.1113604232987,
+  "average_total_water_lpm": 23.434134341404075,
+  "total_energy_kwh": 919.6694171022283,
+  "total_water_kl": 472.43214832270615,
+  "peak_power_w": 6849.637719560329,
+  "devices": {
+    "ice_maker_01": {
+      "name": "制冰机",
+      "avg_power_w": 496.31984404606305,
+      "total_kwh": 166.7634675994772
+    },
+    "ac_01": {
+      "name": "大厅空调",
+      "avg_power_w": 865.2375528047039,
+      "total_kwh": 290.7198177423805
+    },
+    "ac_02": {
+      "name": "后厨空调",
+      "avg_power_w": 774.7981763672902,
+      "total_kwh": 260.3321872594095
+    },
+    "lighting_01": {
+      "name": "大厅照明",
+      "avg_power_w": 235.00372728660383,
+      "total_kwh": 78.96125236829889
+    },
+    "boiler_01": {
+      "name": "开水器",
+      "avg_power_w": 365.752059918638,
+      "total_kwh": 122.89269213266238
+    }
+  },
+  "water_devices": {
+    "water_valve_main": {
+      "name": "主水阀",
+      "avg_flow_lpm": 19.535237314641453,
+      "total_kl": 393.8303842631717
+    },
+    "water_valve_ice": {
+      "name": "制冰机水阀",
+      "avg_flow_lpm": 3.8988970267626217,
+      "total_kl": 78.60176405953446
+    }
+  }
+}

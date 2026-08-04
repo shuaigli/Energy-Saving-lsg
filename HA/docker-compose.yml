@@ -1,0 +1,126 @@
+version: '3.8'
+
+services:
+  # ========== 基础设施 ==========
+
+  # InfluxDB 2.7 时序数据库
+  influxdb:
+    image: influxdb:2.7
+    container_name: ha-influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USERNAME:-admin}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD:-admin123456}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG:-smartshop}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET:-energy_data}
+      - DOCKER_INFLUXDB_INIT_RETENTION=90d
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_TOKEN:-dev-token-123}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Mosquitto MQTT Broker
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: ha-mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-W", "3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis 7 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: ha-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ========== 应用服务 ==========
+
+  # FastAPI 后端
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ha-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - INFLUXDB_URL=http://influxdb:8086
+      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN:-dev-token-123}
+      - INFLUXDB_ORG=${INFLUXDB_ORG:-smartshop}
+      - INFLUXDB_BUCKET=${INFLUXDB_BUCKET:-energy_data}
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - REDIS_URL=redis://redis:6379/0
+      - HA_BASE_URL=${HA_BASE_URL:-http://homeassistant:8123}
+      - HA_ACCESS_TOKEN=${HA_ACCESS_TOKEN:-}
+      - CONTROL_MODE=${CONTROL_MODE:-simulate}
+      - CONFIG_PATH=/app/config/settings.yaml
+    volumes:
+      - ./config:/app/config:ro
+      - ./data/models:/app/data/models
+      - ./data/mock:/app/data/mock
+    depends_on:
+      influxdb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # React 前端 v1 (浅色简约风)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ha-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # React 前端 v2 (科技大屏风)
+  frontend-v2:
+    build:
+      context: ./frontend-v2
+      dockerfile: Dockerfile
+    container_name: ha-frontend-v2
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  influxdb_data:
+  mosquitto_data:
+  mosquitto_log:
+  redis_data:

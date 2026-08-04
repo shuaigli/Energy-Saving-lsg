@@ -1,0 +1,18 @@
+{
+  "input_features": [
+    "power_ice_maker_01",
+    "power_ac_01",
+    "power_ac_02",
+    "power_lighting_01",
+    "power_boiler_01",
+    "water_water_valve_main",
+    "water_water_valve_ice",
+    "temperature",
+    "humidity",
+    "customer_flow"
+  ],
+  "input_window": 168,
+  "output_horizon": 24,
+  "lstm_weight": 0.6,
+  "lgbm_weight": 0.4
+}
