@@ -48,18 +48,46 @@ class MQTTClient:
             logger.error("MQTT 连接失败", rc=rc)
 
     def _on_message(self, client, userdata, msg):
-        """消息回调"""
+        """消息回调（支持 MQTT 通配符 + 匹配）"""
         topic = msg.topic
         try:
             payload = json.loads(msg.payload.decode("utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError):
             payload = {"raw": msg.payload}
 
-        if topic in self._message_handlers:
+        handler = self._match_handler(topic)
+        if handler:
             try:
-                self._message_handlers[topic](topic, payload)
+                handler(topic, payload)
             except Exception as e:
                 logger.error("消息处理异常", topic=topic, error=str(e))
+
+    def _match_handler(self, topic: str):
+        """将实际主题与订阅模式（含 + / # 通配符）匹配"""
+        topic_parts = topic.split("/")
+
+        for pattern, handler in self._message_handlers.items():
+            pattern_parts = pattern.split("/")
+
+            # 精确匹配
+            if topic == pattern:
+                return handler
+
+            # 通配符匹配：逐段比较，+ 匹配任意单段
+            matched = True
+            for i, pp in enumerate(pattern_parts):
+                if pp == "#":  # # 匹配剩余所有层级
+                    return handler
+                if i >= len(topic_parts):
+                    matched = False
+                    break
+                if pp != "+" and pp != topic_parts[i]:
+                    matched = False
+                    break
+            if matched and len(pattern_parts) == len(topic_parts):
+                return handler
+
+        return None
 
     def _on_disconnect(self, client, userdata, rc):
         self._connected = False

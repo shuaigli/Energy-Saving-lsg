@@ -25,6 +25,15 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"设备调度器启动失败 (非致命): {e}")
 
+    # 数据采集服务（MQTT → InfluxDB）。需先连接 MQTT，再启动订阅与批量写入。
+    try:
+        from app.common.mqtt import mqtt_client
+        from app.collector.service import collector
+        mqtt_client.connect()
+        collector.start()
+    except Exception as e:
+        logger.warning(f"数据采集服务启动失败 (非致命): {e}")
+
     yield
 
     logger.info("系统正在关闭...")

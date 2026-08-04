@@ -37,8 +37,15 @@ class HomeAssistantClient:
             )
         return self._client
 
+    def is_configured(self) -> bool:
+        """是否已配置HA连接（未配置则跳过真实控制，避免无谓阻塞）"""
+        return bool(self.token and self.base_url)
+
     def _request_with_retry(self, method: str, path: str, **kwargs) -> httpx.Response:
-        """带重试的HTTP请求"""
+        """带重试的HTTP请求（HA未配置或不可达时快速失败）"""
+        if not self.is_configured():
+            raise httpx.ConnectError("HomeAssistant 未配置 access_token")
+
         last_error = None
         for attempt in range(self.retry_count + 1):
             try:
@@ -49,7 +56,7 @@ class HomeAssistantClient:
                 last_error = e
 
             if attempt < self.retry_count:
-                wait = self.backoff_base ** attempt
+                wait = min(self.backoff_base ** attempt, 2)  # 退避最多2s，避免阻塞
                 logger.debug(f"重试 {attempt+1}/{self.retry_count}, 等待 {wait}s")
                 time.sleep(wait)
 
