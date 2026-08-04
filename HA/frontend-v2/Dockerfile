@@ -5,8 +5,9 @@ WORKDIR /app
 # 复制依赖文件
 COPY package.json ./
 
-# 使用 npm 安装 (避免 pnpm 的 supply-chain 策略问题)
-RUN npm install
+# 使用 npm 安装 (避免 pnpm 的 supply-chain 策略问题)；配置国内镜像源
+RUN npm config set registry https://registry.npmmirror.com && \
+    npm install
 
 # 复制源码
 COPY . .

@@ -26,8 +26,8 @@ scikit-learn>=1.6.0
 lightgbm>=4.5.0
 onnxruntime>=1.20.0
 
-# Deep Learning (CPU-only)
-torch>=2.5.0 --index-url https://download.pytorch.org/whl/cpu
+# Deep Learning - 运行时推理仅用 onnxruntime 加载已导出的 ONNX 模型，不依赖 torch。
+# 训练才需要 torch：pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 # Scheduler
 APScheduler>=3.11.0

@@ -148,6 +148,7 @@ class Settings:
             self.ha = HASettings(**(yaml_config.get("home_assistant") or {}))
             self.electricity = ElectricityPrice(**(yaml_config.get("electricity_price") or {}))
             self.water = WaterPrice(**(yaml_config.get("water_price") or {}))
+            self.water_price = self.water  # 别名，兼容 reporter 等引用
             self.prediction = PredictionSettings(**(yaml_config.get("prediction") or {}))
             self.optimization = OptimizationSettings(**(yaml_config.get("optimization") or {}))
             self.anomaly = AnomalySettings(**(yaml_config.get("anomaly") or {}))
@@ -167,6 +168,7 @@ class Settings:
             self.ha = HASettings()
             self.electricity = ElectricityPrice()
             self.water = WaterPrice()
+            self.water_price = self.water
             self.prediction = PredictionSettings()
             self.optimization = OptimizationSettings()
             self.anomaly = AnomalySettings()
