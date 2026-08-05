@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Routes, Route, NavLink } from 'react-router-dom'
 import Dashboard from './pages/Dashboard'
 import Strategy from './pages/Strategy'
@@ -6,8 +6,9 @@ import Prediction from './pages/Prediction'
 import Devices from './pages/Devices'
 import Alerts from './pages/Alerts'
 import Reports from './pages/Reports'
+import Login from './pages/Login'
 import {
-  LayoutDashboard, Zap, TrendingUp, Cpu, Bell, FileText,
+  LayoutDashboard, Zap, TrendingUp, Cpu, Bell, FileText, LogOut,
 } from 'lucide-react'
 
 const navItems = [
@@ -19,7 +20,37 @@ const navItems = [
   { path: '/reports', label: '省钱报告', icon: FileText },
 ]
 
+// 会话存储键
+const SESSION_KEY = 'smartshop_auth'
+
 export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [username, setUsername] = useState('')
+
+  // 启动时恢复会话
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SESSION_KEY)
+      if (saved) {
+        setIsLoggedIn(true)
+        setUsername(saved)
+      }
+    } catch (e) {
+      // localStorage 不可用时忽略
+    }
+  }, [])
+
+  // 未登录 → 显示登录页
+  if (!isLoggedIn) {
+    return <Login onLogin={(u) => { setIsLoggedIn(true); setUsername(u); try { localStorage.setItem(SESSION_KEY, u) } catch (e) {} }} />
+  }
+
+  const handleLogout = () => {
+    setIsLoggedIn(false)
+    setUsername('')
+    try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
+  }
+
   return (
     <div className="h-screen flex flex-col bg-dark-950 text-slate-300 overflow-hidden">
       {/* ====== 顶部导航栏 ====== */}
@@ -67,6 +98,14 @@ export default function App() {
           <span className="text-xs text-slate-500">
             {new Date().toLocaleDateString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit' })}
           </span>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-slate-400 border border-slate-600/40 hover:text-red-400 hover:border-red-500/40 hover:bg-red-500/5 transition-all"
+            title="退出登录"
+          >
+            <LogOut size={13} />
+            退出
+          </button>
         </div>
       </header>
 
