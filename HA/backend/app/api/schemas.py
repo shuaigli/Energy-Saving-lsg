@@ -76,3 +76,17 @@ class AnomalyInfo(BaseModel):
     threshold: float
     timestamp: str
     severity: str
+
+
+class LoginRequest(BaseModel):
+    """登录请求"""
+    username: str
+    password: str
+
+
+class LoginResponse(BaseModel):
+    """登录响应"""
+    token: str
+    username: str
+    expires_in: int
+    token_type: str = "Bearer"

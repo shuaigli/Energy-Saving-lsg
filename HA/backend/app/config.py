@@ -125,6 +125,14 @@ class Equivalents(BaseSettings):
     carbon_per_kwh: float = 0.785
 
 
+class AuthSettings(BaseSettings):
+    """登录认证配置"""
+    model_config = {"extra": "allow"}
+    username: str = "admin"
+    password: str = "Abcd@1234"
+    token_ttl_hours: int = 24
+
+
 class Settings:
     """全局配置聚合 (非Pydantic, 使用普通类避免字段限制)"""
 
@@ -156,6 +164,7 @@ class Settings:
             self.reports = ReportsSettings(**(yaml_config.get("reports") or {}))
             self.scheduler = SchedulerSettings(**(yaml_config.get("scheduler") or {}))
             self.equivalents = Equivalents(**(yaml_config.get("equivalents") or {}))
+            self.auth = AuthSettings(**(yaml_config.get("auth") or {}))
 
             # 控制模式
             self.control_mode = yaml_config.get("control_mode", "simulate")
@@ -176,6 +185,7 @@ class Settings:
             self.reports = ReportsSettings()
             self.scheduler = SchedulerSettings()
             self.equivalents = Equivalents()
+            self.auth = AuthSettings()
             self.control_mode = "simulate"
 
 

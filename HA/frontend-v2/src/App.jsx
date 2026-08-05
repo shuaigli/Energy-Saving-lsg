@@ -7,6 +7,7 @@ import Devices from './pages/Devices'
 import Alerts from './pages/Alerts'
 import Reports from './pages/Reports'
 import Login from './pages/Login'
+import { getToken, setAuth, clearAuth, logout } from './services/api'
 import {
   LayoutDashboard, Zap, TrendingUp, Cpu, Bell, FileText, LogOut,
 } from 'lucide-react'
@@ -20,35 +21,29 @@ const navItems = [
   { path: '/reports', label: '省钱报告', icon: FileText },
 ]
 
-// 会话存储键
-const SESSION_KEY = 'smartshop_auth'
-
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [username, setUsername] = useState('')
 
-  // 启动时恢复会话
+  // 启动时恢复会话（基于后端 token）
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_KEY)
-      if (saved) {
-        setIsLoggedIn(true)
-        setUsername(saved)
-      }
-    } catch (e) {
-      // localStorage 不可用时忽略
+    const token = getToken()
+    if (token) {
+      setIsLoggedIn(true)
+      setUsername(localStorage.getItem('smartshop_user') || 'admin')
     }
   }, [])
 
   // 未登录 → 显示登录页
   if (!isLoggedIn) {
-    return <Login onLogin={(u) => { setIsLoggedIn(true); setUsername(u); try { localStorage.setItem(SESSION_KEY, u) } catch (e) {} }} />
+    return <Login onLogin={(u, t) => { setAuth(t, u); setIsLoggedIn(true); setUsername(u) }} />
   }
 
   const handleLogout = () => {
+    logout() // 通知后端使 token 失效
+    clearAuth()
     setIsLoggedIn(false)
     setUsername('')
-    try { localStorage.removeItem(SESSION_KEY) } catch (e) {}
   }
 
   return (

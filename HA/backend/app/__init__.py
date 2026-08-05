@@ -2,8 +2,9 @@
 智慧小店 AI省电省水系统 - FastAPI 主入口
 """
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.common.logger import setup_logger
@@ -54,6 +55,37 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ==================== 登录认证中间件 ====================
+# 保护 /api/v1 下除白名单外的接口：请求需携带有效 Bearer token
+# 白名单：登录接口、健康检查等无需认证的路径
+_AUTH_WHITELIST = {
+    "/api/v1/auth/login",
+    "/api/v1/auth/logout",
+}
+
+
+@app.middleware("http")
+async def auth_middleware(request: Request, call_next):
+    # 仅拦截 /api/v1 下的请求
+    path = request.url.path
+    if path.startswith("/api/v1") and path not in _AUTH_WHITELIST:
+        authorization = request.headers.get("Authorization", "")
+        token = ""
+        if authorization.startswith("Bearer "):
+            token = authorization[len("Bearer "):].strip()
+
+        if not token:
+            return JSONResponse(status_code=401, content={"detail": "未登录或登录已过期"})
+
+        # 延迟导入避免循环
+        from app.auth.service import auth_service
+        if not auth_service.verify(token):
+            return JSONResponse(status_code=401, content={"detail": "未登录或登录已过期"})
+
+    return await call_next(request)
+
 
 # 注意: 路由在 app.api.routes 中通过 router 定义
 # 这里只创建 app 实例, routes 在 main.py 启动时通过 include_router 注册

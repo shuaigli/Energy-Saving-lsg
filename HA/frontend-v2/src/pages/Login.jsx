@@ -1,9 +1,6 @@
 import React, { useState } from 'react'
 import { Lock, User, LogIn, Zap, Droplets } from 'lucide-react'
-
-// 默认账号（演示用途，前端校验）
-const DEFAULT_USER = 'admin'
-const DEFAULT_PASS = 'Abcd@1234'
+import { login } from '../services/api'
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -11,20 +8,20 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
     setError('')
 
-    // 模拟登录校验延迟
-    setTimeout(() => {
-      if (username === DEFAULT_USER && password === DEFAULT_PASS) {
-        onLogin(username)
-      } else {
-        setError('账号或密码错误，请重试')
-        setLoading(false)
-      }
-    }, 500)
+    try {
+      // 调用后端登录接口校验
+      const data = await login(username, password)
+      onLogin(data.username, data.token)
+    } catch (err) {
+      const detail = err.response?.data?.detail
+      setError(detail || '账号或密码错误，请重试')
+      setLoading(false)
+    }
   }
 
   return (

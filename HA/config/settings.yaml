@@ -118,3 +118,9 @@ reports:
 equivalents:
   milk_tea_price: 15.0       # 一杯奶茶价格(元)，用于"省了X杯奶茶"换算
   carbon_per_kwh: 0.785      # 每度电碳排放(kg)
+
+# 登录认证（演示默认值，生产用环境变量 AUTH_USERNAME/AUTH_PASSWORD 覆盖）
+auth:
+  username: "admin"
+  password: "Abcd@1234"
+  token_ttl_hours: 24

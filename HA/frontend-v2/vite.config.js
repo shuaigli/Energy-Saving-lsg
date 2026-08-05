@@ -15,5 +15,9 @@ export default defineConfig({
   preview: {
     host: '0.0.0.0',
     allowedHosts: ['.trycloudflare.com', 'localhost', '127.0.0.1'],
+    proxy: {
+      '/api': 'http://backend:8000',
+      '/ws': { target: 'ws://backend:8000', ws: true },
+    },
   },
 })
